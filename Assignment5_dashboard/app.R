@@ -100,12 +100,12 @@ ui <- dashboardPage(
                     
                     selectInput("variable", "Choose a variable:", choices = names(dig))),
                 
-                box(title = "Summary",
+                box(title = "Summary of variable",
                     width = 12,
                     
                     verbatimTextOutput("Summary")),
                 
-                box(title = "Plot",
+                box(title = "Plot showcasing variable",
                     width = 12,
                     
                     plotOutput("Plot"))
@@ -130,7 +130,34 @@ ui <- dashboardPage(
                     
                     plotOutput("RelationshipPlot"))
               )
-      )
+      ),
+      
+      tabItem(tabName = "outcomes",
+              fluidRow(
+                box(title = "Select an Outcome Variable:",
+                    width = 12,
+                    
+                    selectInput("outcome", "choose an outcome", choices = c("DEATH", "HOSP", "WHF", "HOSPDAYS", "DEATHDAY"))
+                    ),
+                
+                box(title = "Outcome Description",
+                    width = 12,
+                    
+                    textOutput("Outcomeinfo")
+                    ),
+                
+                box(title = "Summary Stats",
+                    width = 12,
+                    
+                    verbatimTextOutput("OutcomeSummary")
+                    ),
+                
+                box(title = "Outcome Distribution",
+                    width = 12,
+                    
+                    plotOutput("OutcomePlot")
+                    )
+              ))
     )
   )
 )
@@ -188,6 +215,48 @@ server <- function(input, output){
       )
     }
   })
+  
+  output$Outcomeinfo <- renderText({
+    if(input$outcome == "DEATH") {
+      "Patient died during follow-up."
+    } else if(input$outcome == "HOSP"){
+      "Patient was hospitilised during follow-up."
+    } else if (input$outcome == "WHF"){
+      "Patient experienced worsening heart failure."
+    } else if (input$outcome == "HOSPDAYS"){
+      "This is the total number of days spent in hospital."
+    } else if (input$outcome == "DEATHDAY"){
+      "This records the time until death during follow-up."
+    }
+  })
+  
+  output$OutcomeSummary <- renderPrint({
+    summary(dig[[input$outcome]])
+  })
+  
+  output$OutcomePlot <- renderPlot ({
+    
+    if(is.numeric(dig[[input$outcome]])){
+      
+      hist(
+        dig[[input$outcome]],
+        main = paste("Distribution of", input$outcome),
+        xlab = input$outcome,
+        col = "#8856a7"
+      )
+    } else{
+      
+      barplot(
+        table(dig[[input$outcome]]),
+        main = paste("Distribution of", input$outcome),
+        col = "#8856a7" 
+      )
+    }
+  
+  
+})  
+
 } 
 
-shinyApp(ui, server)
+shinyApp(ui, server) 
+
