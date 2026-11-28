@@ -60,35 +60,35 @@ ui <- dashboardPage(
             title = "Variable Descriptions",
             width = 6,
             
-            p("ID: Patient Identifier"),
-            p("TRTMT: Treatmeant assigned (Digoxin or Placebo)"),
-            p("Age: Patient age in years"),
-            p("SEX: Sex of the patient"),
-            p("BMI: Body Mass Index"),
-            p("KLevel : Serum Potassium level"),
-            p("CREAT: Serum creatine levels"),
-            p("SYSBP: Systolic blood pressure"),
-            p("DIABP: Diastolic blood pressure")
+            p("- ID: Patient Identifier"),
+            p("- TRTMT: Treatmeant assigned (Digoxin or Placebo)"),
+            p("- AGE: Patient age in years"),
+            p("- SEX: Sex of the patient"),
+            p("- BMI: Body Mass Index"),
+            p("- KLevel : Serum Potassium level"),
+            p("- CREAT: Serum creatine levels"),
+            p("- SYSBP: Systolic blood pressure"),
+            p("- DIABP: Diastolic blood pressure")
           ),
          
           box(
             title = "Outcome Variables",
             width = 6,
             
-            p("WHF: Worsening heart failure"),
-            p("HOSP: Hospitilisation"),
-            p("HOSPDAYS: Days spent in hospital"),
-            p("DEATH: Death Outcome"),
-            p("DEATHDAY: Time until death")
+            p("- WHF: Worsening heart failure"),
+            p("- HOSP: Hospitilisation"),
+            p("- HOSPDAYS: Days spent in hospital"),
+            p("- DEATH: Death Outcome"),
+            p("- DEATHDAY: Time until death")
           ),
         
          box(
            title = "Baseline Risk Factors",
            width = 6,
            
-           p("HYPERTEN: History of hypertension"),
-           p("CVD: Cardiovascular disease history"),
-           p("DIG: Previous digoxin use")
+           p("- HYPERTEN: History of hypertension"),
+           p("- CVD: Cardiovascular disease history"),
+           p("- DIG: Previous digoxin use")
          ),
       
         box(width = 12,
