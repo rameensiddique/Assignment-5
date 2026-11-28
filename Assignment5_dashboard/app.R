@@ -14,7 +14,8 @@ dig <- dig%>%
     WHF= factor(WHF, levels= c(0, 1), labels= c("No", "Yes")),
     DIG= factor(DIG, levels= c(0, 1), labels= c("No", "Yes")),
     HOSP= factor(HOSP, levels= c(0, 1), labels= c("No", "Yes"))
-  )
+  ) 
+ 
 
 ui <- dashboardPage(
   
