@@ -168,6 +168,26 @@ server <- function(input, output){
       )
     }
   })
+  
+  output$RelationshipPlot <- renderPlot({
+    req(input$rel_group, input$rel_variable)
+    
+    group_data <- dig %>% filter(TRTMT == input$rel_group)
+    values <- group_data[[input$rel_variable]]
+    
+    validate(need(any(!is.na(values)), "No data for this selection."))
+    
+    plot_label <- paste(input$rel_variable, "in the", input$rel_group, "group")
+    
+    if(is.numeric(values))  {
+      hist(
+        values,
+        main = paste("Histogram showing", plot_label),
+        xlab = input$rel_variable,
+        col = "#8856a7"
+      )
+    }
+  })
 } 
 
 shinyApp(ui, server)
