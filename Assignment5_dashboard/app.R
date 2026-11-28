@@ -4,6 +4,7 @@ library(dplyr)
 
 dig <- read.csv("DIG.csv")
 
+#Used the conversions from assignment 4 for factor labels.
 dig <- dig%>%
   mutate(
     TRTMT= factor(TRTMT, levels= c(0, 1), labels= c("Placebo", "Treatment")),
