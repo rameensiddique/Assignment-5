@@ -108,11 +108,31 @@ ui <- dashboardPage(
                     width = 12,
                     
                     plotOutput("Plot"))
-              ))
-      
-    ) 
+              )),
+      tabItem(tabName = "relationships",
+              fluidRow(
+                box(title = "Select a group and a variable:",
+                    width = 12,
+                   
+                    selectInput("rel_group", "Choose a group:",
+                                choices = levels(dig$TRTMT),
+                                selected = "Treatment"),
+                    
+                    selectInput("rel_variable", "Choose a variable:",
+                                choices = names(dig)[toupper(names(dig)) %in% c(
+                                  "ID", "AGE", "SEX", "BMI", "KLEVEL", "CREAT", "SYSBP", "DIABP"
+                                )],
+                                selected = names(dig)[toupper(names(dig)) == "AGE"])),
+                
+                box(title = "Plot",
+                    width = 12,
+                    
+                    plotOutput("RelationshipPlot"))
+              )
+      )
+    )
   )
-) 
+)
   
 server <- function(input, output){
   
