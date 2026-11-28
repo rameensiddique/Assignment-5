@@ -88,7 +88,11 @@ ui <- dashboardPage(
            p("HYPERTEN: History of hypertension"),
            p("CVD: Cardiovascular disease history"),
            p("DIG: Previous digoxin use")
-         )
+         ),
+      
+        box(width = 12,
+            p("NB: This SHINY app is only focusing on the variables mentioned above!")
+            ), 
       
         )
       ),
