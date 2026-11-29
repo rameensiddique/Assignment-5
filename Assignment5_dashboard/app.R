@@ -119,7 +119,9 @@ ui <- dashboardPage(
                     status = "warning",
                     solidHeader = FALSE,
                     
-                    selectInput("variable", "Choose a variable:", choices = names(dig))),
+                    selectInput("variable", "Choose a variable:", choices = c("AGE", "BMI", "KLEVEL", "CREAT", "SYSBP", "DIABP", "SEX", "HYPERTEN", "CVD")),
+                    selectInput("variable_group", "Compare by:", choices = c("TRTMT", "SEX"))
+                ),  
                 
                 box(title = "Summary of variable",
                     width = 12,
@@ -134,7 +136,8 @@ ui <- dashboardPage(
                     solidHeader = FALSE,
                     
                     plotOutput("Plot"))
-              )), 
+              )
+              ), 
       tabItem(tabName = "relationships",
               fluidRow(
                 box(title = "Select a group and a variable:",
@@ -214,8 +217,8 @@ ui <- dashboardPage(
               )
       )
     )
-)
-
+) 
+ 
 server <- function(input, output){
   
   output$Patients <- renderText({
