@@ -251,6 +251,13 @@ server <- function(input, output){
         xlab = input$rel_variable,
         col = "#43a2ca"
       )
+    } else {
+      barplot(
+        table(values),
+        main = paste("Bar chart showing", plot_label),
+        ylab = "Number of patients",
+        col = "#43a2ca"
+      )
     }
   })
   
