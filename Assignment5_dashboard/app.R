@@ -141,7 +141,7 @@ ui <- dashboardPage(
                     status = "warning",
                     solidHeader = FALSE,
                    
-                    selectInput("rel_group", "Choose a group:",
+                    selectInput("rel_group", "Choose a treatment group:",
                                 choices = levels(dig$TRTMT),
                                 selected = "Treatment"),
                     
@@ -162,13 +162,15 @@ ui <- dashboardPage(
       
       tabItem(tabName = "outcomes",
               fluidRow(
-                box(title = "Select an Outcome Variable:",
+                box(title = "Select a group and outcome variable:",
                     width = 12,
                     status = "warning",
                     solidHeader = FALSE,
                     
-                    selectInput("outcome", "choose an outcome", choices = c("DEATH", "HOSP", "WHF", "HOSPDAYS", "DEATHDAY"))
-                    ),
+                    selectInput("treatment", "Choose a treatment group", choices = c("Placebo", "Treatment")), 
+                    selectInput("outcome", "Choose an outcome:", choices = c("DEATH", "HOSP", "WHF", "HOSPDAYS", "DEATHDAY")),
+                                ),
+                
                 
                 box(title = "Outcome Description",
                     width = 12,
@@ -267,35 +269,46 @@ server <- function(input, output){
   })
   
   output$OutcomeSummary <- renderPrint({
-    summary(dig[[input$outcome]])
+    outcome_data <- dig
+    
+    if(input$treatment != "All"){
+      outcome_data <- outcome_data %>%
+        filter(TRTMT == input$treatment)
+    }
+    
+    summary(outcome_data[[input$outcome]])
   })
   
   output$OutcomePlot <- renderPlot ({
     
+    outcome_data <- dig
+    
+   
+    
     if(input$outcome == "DEATH"){
       pie(
-        table(dig[[input$outcome]]),
+        table(outcome_data[[input$outcome]]),
         main = "Distribution of DEATH",
         col = c("#addd8e", "#43a2ca")
       )
       
     } else if(input$outcome == "HOSP"){
       pie(
-        table(dig[[input$outcome]]),
+        table(outcome_data[[input$outcome]]),
         main = "Distribution of WHF",
         col = c("#addd8e", "#43a2ca")
       )
       
     } else if(input$outcome == "WHF"){
       pie(
-        table(dig[[input$outcome]]),
+        table(outcome_data[[input$outcome]]),
         main = "Distribution of WHF",
         col = c("#addd8e", "#43a2ca")
       )
     } else {
       
       hist(
-        dig[[input$outcome]],
+        outcome_data[[input$outcome]],
         main = paste("Distribution of", input$outcome),
         xlab = input$outcome,
         col = "#43a2ca"
