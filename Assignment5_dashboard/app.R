@@ -115,16 +115,22 @@ ui <- dashboardPage(
               fluidRow(
                 box(title = "Select a variable:",
                     width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
                     
                     selectInput("variable", "Choose a variable:", choices = names(dig))),
                 
                 box(title = "Summary of variable",
                     width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
                     
                     verbatimTextOutput("Summary")),
                 
                 box(title = "Plot showcasing variable",
                     width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
                     
                     plotOutput("Plot"))
               )),
@@ -132,6 +138,8 @@ ui <- dashboardPage(
               fluidRow(
                 box(title = "Select a group and a variable:",
                     width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
                    
                     selectInput("rel_group", "Choose a group:",
                                 choices = levels(dig$TRTMT),
@@ -145,6 +153,8 @@ ui <- dashboardPage(
                 
                 box(title = "Plot",
                     width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
                     
                     plotOutput("RelationshipPlot"))
               )
@@ -154,24 +164,32 @@ ui <- dashboardPage(
               fluidRow(
                 box(title = "Select an Outcome Variable:",
                     width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
                     
                     selectInput("outcome", "choose an outcome", choices = c("DEATH", "HOSP", "WHF", "HOSPDAYS", "DEATHDAY"))
                     ),
                 
                 box(title = "Outcome Description",
                     width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
                     
                     textOutput("Outcomeinfo")
                     ),
                 
                 box(title = "Summary Stats",
                     width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
                     
                     verbatimTextOutput("OutcomeSummary")
                     ),
                 
                 box(title = "Outcome Distribution",
                     width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
                     
                     plotOutput("OutcomePlot")
                     )
@@ -202,14 +220,14 @@ server <- function(input, output){
         dig[[input$variable]],
         main = paste("Histogram showing", input$variable),
         xlab = input$variable,
-        col = "#8856a7"
+        col = "#43a2ca"
       )
     } else{
       
       barplot(
         table(dig[[input$variable]]),
         main = paste("Bar chart showing", input$variable),
-        col = "#8856a7"
+        col = "#43a2ca"
       )
     }
   })
@@ -229,7 +247,7 @@ server <- function(input, output){
         values,
         main = paste("Histogram showing", plot_label),
         xlab = input$rel_variable,
-        col = "#8856a7"
+        col = "#43a2ca"
       )
     }
   })
@@ -258,21 +276,21 @@ server <- function(input, output){
       pie(
         table(dig[[input$outcome]]),
         main = "Distribution of DEATH",
-        col = c("#fde0dd", "#8856a7")
+        col = c("#addd8e", "#43a2ca")
       )
       
     } else if(input$outcome == "HOSP"){
       pie(
         table(dig[[input$outcome]]),
         main = "Distribution of WHF",
-        col = c("#fde0dd", "#8856a7")
+        col = c("#addd8e", "#43a2ca")
       )
       
     } else if(input$outcome == "WHF"){
       pie(
         table(dig[[input$outcome]]),
         main = "Distribution of WHF",
-        col = c("#fde0dd", "#8856a7")
+        col = c("#addd8e", "#43a2ca")
       )
     } else {
       
@@ -280,7 +298,7 @@ server <- function(input, output){
         dig[[input$outcome]],
         main = paste("Distribution of", input$outcome),
         xlab = input$outcome,
-        col = "#8856a7"
+        col = "#43a2ca"
       )
     }
 })
