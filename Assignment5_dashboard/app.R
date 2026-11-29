@@ -241,7 +241,27 @@ server <- function(input, output){
   
   output$OutcomePlot <- renderPlot ({
     
-    if(is.numeric(dig[[input$outcome]])){
+    if(input$outcome == "DEATH"){
+      pie(
+        table(dig[[input$outcome]]),
+        main = "Distribution of DEATH",
+        col = c("#fde0dd", "#8856a7")
+      )
+      
+    } else if(input$outcome == "HOSP"){
+      pie(
+        table(dig[[input$outcome]]),
+        main = "Distribution of WHF",
+        col = c("#fde0dd", "#8856a7")
+      )
+      
+    } else if(input$outcome == "WHF"){
+      pie(
+        table(dig[[input$outcome]]),
+        main = "Distribution of WHF",
+        col = c("#fde0dd", "#8856a7")
+      )
+    } else {
       
       hist(
         dig[[input$outcome]],
@@ -249,19 +269,9 @@ server <- function(input, output){
         xlab = input$outcome,
         col = "#8856a7"
       )
-    } else{
-      
-      barplot(
-        table(dig[[input$outcome]]),
-        main = paste("Distribution of", input$outcome),
-        col = "#8856a7" 
-      )
     }
+})
   
-  
-})  
-
 } 
-
 shinyApp(ui, server) 
 
