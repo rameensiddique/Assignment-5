@@ -171,7 +171,15 @@ ui <- dashboardPage(
                     selectInput("categorical_outcome", "Choose an outcome:", choices = c("DEATH", "HOSP", "WHF")
                                 ), 
                     plotOutput("OutcomePlot")
-              ), 
+              ),
+              
+              box(title = " Categorical Outcome Description",
+                  width = 12,
+                  status = "warning",
+                  solidHeader = FALSE,
+                  
+                  textOutput("CategoricalOutcomeinfo")
+              ),
                 
                 box(title = "Numeric Outcome Analysis",
                     width = 12,
@@ -185,12 +193,12 @@ ui <- dashboardPage(
                     plotOutput("NumericOutcomePlot")
                 ), 
                 
-                box(title = "Outcome Description",
+                box(title = "Numeric Outcome Description",
                     width = 12,
                     status = "warning",
                     solidHeader = FALSE,
                     
-                    textOutput("Outcomeinfo")
+                    textOutput("NumericOutcomeinfo")
                     ),
                 
                 box(title = "Summary Stats",
@@ -269,7 +277,7 @@ server <- function(input, output){
     }
   })
   
-  output$Outcomeinfo <- renderText({
+  output$CategoricalOutcomeinfo <- renderText({
     if(input$categorical_outcome == "DEATH") {
       "Patient died during follow-up."
     } else if(input$categorical_outcome == "HOSP"){
@@ -277,6 +285,14 @@ server <- function(input, output){
     } else {
       "Patient experienced worsening heart failure."
     } 
+  })
+  
+  output$NumericOutcomeinfo <- renderText({
+    if(input$numeric_outcome == "HOSPDAYS") {
+      "Number of days spent in hospital"
+    } else {
+      "Number of days from enrolment until death"
+    }
   })
   
   output$OutcomeSummary <- renderPrint({
