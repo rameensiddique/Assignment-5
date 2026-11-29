@@ -19,6 +19,7 @@ dig <- dig%>%
  
 
 ui <- dashboardPage(
+  skin = "black", 
   
   dashboardHeader(title = "DIG Trial Dataset"),
   
@@ -43,6 +44,8 @@ ui <- dashboardPage(
          box(
           title = "About the DIG Trial",
           width = 12,
+          status = "warning",
+          solidHeader = FALSE,
         
           "The DIG (Digitalis Investigation Group) Trial was a large randomized, double-blind clinical trial conducted across more than 300 centres in the United States and Canada. The study evaluated the safety and effectiveness of Digoxin in patients with congestive heart failure and sinus rhythm. Participants with a left ventricular ejection fraction of 45% or less were randomly assigned to receive either Digoxin or a placebo. Outcomes examined included mortality, hospitalisation, and worsening heart failure. The DIG dataset contains baseline characteristics and outcome data from the trial. To protect patient confidentiality, many variables have been anonymised and should not be used for research or publication purposes."
       ),
@@ -51,6 +54,8 @@ ui <- dashboardPage(
           box(
             title = "Dataset Overview",
             width = 12,
+            status = "warning",
+            solidHeader = FALSE,
             
             textOutput("Patients"),
             textOutput("Variables")
@@ -59,6 +64,8 @@ ui <- dashboardPage(
           box(
             title = "Variable Descriptions",
             width = 6,
+            status = "warning",
+            solidHeader = FALSE,
             
             p("- ID: Patient Identifier"),
             p("- TRTMT: Treatmeant assigned (Digoxin or Placebo)"),
@@ -74,6 +81,8 @@ ui <- dashboardPage(
           box(
             title = "Outcome Variables",
             width = 6,
+            status = "warning",
+            solidHeader = FALSE,
             
             p("- WHF: Worsening heart failure"),
             p("- HOSP: Hospitilisation"),
@@ -85,6 +94,8 @@ ui <- dashboardPage(
          box(
            title = "Baseline Risk Factors",
            width = 6,
+           status = "warning",
+           solidHeader = FALSE,
            
            p("- HYPERTEN: History of hypertension"),
            p("- CVD: Cardiovascular disease history"),
@@ -92,6 +103,8 @@ ui <- dashboardPage(
          ),
       
         box(width = 12,
+            status = "warning",
+            solidHeader = FALSE,
             p("NB: This SHINY app is only focusing on the variables mentioned above!")
             ), 
       
