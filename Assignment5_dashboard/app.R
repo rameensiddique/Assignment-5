@@ -297,7 +297,15 @@ server <- function(input, output){
   
   output$OutcomeSummary <- renderPrint({
     
-    summary(dig[[input$categorical_outcome]])
+    cat("Categorical Outcome Summary\n")
+    cat("---------------------------\n")
+    print(summary(dig[[input$categorical_outcome]]))
+    
+    cat("\n\n")
+    
+    cat("Numeric Outcome Summary\n")
+    cat("---------------------------\n")
+    print(summary(dig[[input$numeric_outcome]]))
   }) 
   
   output$OutcomePlot <- renderPlot ({
