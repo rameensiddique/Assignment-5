@@ -428,7 +428,7 @@ server <- function(input, output){
       Category = names(counts),
       Count = as.numeric(counts)
     )
-  })
+  }, width = "75%")
   
   output$NumericSummary <- renderTable({
     
@@ -451,7 +451,7 @@ server <- function(input, output){
         
       )
     )
-  }) 
+  }, width = "75%")
   
   output$OutcomePlot <- renderPlot ({
     
