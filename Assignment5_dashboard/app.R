@@ -114,6 +114,13 @@ ui <- dashboardPage(
           
         tabItem(tabName = "variables",
               fluidRow(
+                box(title = "About this Tab",
+                    width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
+                    p("This tab allows users to explore baseline patient charactersitics from the DIG Trial. Variables can be compared across treatment groups, sex, hypertension status or cardiovascular disease status. Numerical variables are displayed using boxplots, while categorical variables are displayed using proportional bar charts")
+                    ),
+                
                 box(title = "Select a variable:",
                     width = 12,
                     status = "warning",
@@ -140,6 +147,13 @@ ui <- dashboardPage(
               ), 
       tabItem(tabName = "relationships",
               fluidRow(
+                box(title = "About this Tab",
+                    width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
+                    p("This tab allows users to examine selected variables within either the Digoxin treatment group or the placebo group. Summary statistics and visualisations are provided to help identify patterns and differences between treatment groups")
+                ), 
+                
                 box(title = "Select a group and a variable:",
                     width = 12,
                     status = "warning",
@@ -174,6 +188,13 @@ ui <- dashboardPage(
       
       tabItem(tabName = "outcomes",
               fluidRow(
+                box(title = "About this Tab",
+                    width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
+                    p("This tab focuses on key clinical outcomes from the DIG Trial. Categorical outcomes(DEATH, HOSP and WHF) are compared between treatment groups using proportional bar charts, while numeric outcomes (HOSPDAYS and DEATHDAY) are explored using boxplots. Summary tables provide additional information for each selected outcome")
+                ),
+                
                 box(title = "Categorical Outcome Summary",
                     width = 12,
                     status = "warning",
