@@ -174,13 +174,21 @@ ui <- dashboardPage(
       
       tabItem(tabName = "outcomes",
               fluidRow(
-                box(title = "Summary Statistics",
+                box(title = "Categorical Outcome Summary",
                     width = 12,
                     status = "warning",
                     solidHeader = FALSE,
                     
-                    tableOutput("OutcomeSummary")
-                ), 
+                    tableOutput("CategoricalSummary")
+                ),
+                
+                box(title = "Numeric Outcome Summary",
+                    width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
+                    
+                    tableOutput("NumericSummary")
+                ),
                 
                 box(title = "Outcome Distribution:",
                     width = 12,
@@ -404,13 +412,22 @@ server <- function(input, output){
     }
   })
   
-  output$OutcomeSummary <- renderTable({
+  output$CategoricalSummary <- renderTable({
+    
+    counts <- table(dig[[input$categorical_outcome]])
+    
+    data.frame(
+      Category = names(counts),
+      Count = as.numeric(counts)
+    )
+  })
+  
+  output$NumericSummary <- renderTable({
     
     data.frame(
       
       Statistic = c(
-        "Categorical Outcome",
-        "Numerical Outcome",
+        "SD",
         "Mean",
         "Median",
         "Minimum",
@@ -418,8 +435,7 @@ server <- function(input, output){
       ),
       
       Value = c(
-        input$categorical_outcome,
-        input$numeric_outcome,
+        round(sd(dig[[input$numeric_outcome]], na.rm = TRUE), 2),
         round(mean(dig[[input$numeric_outcome]], na.rm = TRUE), 2),
         round(median(dig[[input$numeric_outcome]], na.rm = TRUE), 2),
         round(min(dig[[input$numeric_outcome]], na.rm = TRUE), 2),
