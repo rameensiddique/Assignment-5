@@ -168,7 +168,7 @@ ui <- dashboardPage(
                 box(title = "Summary Statistics",
                     width = 12,
                     status = "warning",
-                    verbatimTextOutput("RelationshipSummary"))
+                    tableOutput("RelationshipSummary"))
               )
       ), 
       
@@ -310,32 +310,40 @@ server <- function(input, output){
     )
   })
   
-  output$RelationshipSummary <- renderPrint({
+  output$RelationshipSummary <- renderTable({
     req(input$rel_group, input$rel_variable)
     
     group_data <- dig %>% filter(TRTMT == input$rel_group)
     values <- group_data[[input$rel_variable]]
-    n <- sum(!is.na(values))
+    recorded <- values[!is.na(values)]
+    n <- length(recorded)
     
-    cat("Patients in the group:", nrow(group_data), "\n")
-    cat("Recorded values:", n, "\n")
-    cat("Missing values:", sum(is.na(values)), "\n\n")
+    totals <- data.frame(
+      Statistics = c("Patients in the group", "Recorded values", "Missing values"),
+      Value = as.character(c(nrow(group_data), n, sum(is.na(values))))
+    )
     
     if (toupper(input$rel_variable) == "ID" || n == 0) {
-      return(invisible(NULL))
+      return(totals)
     }
     
     if (is.numeric(values)) {
-      print(summary(values[!is.na(values)]))
+      details <- data.frame(
+        Statistics = c("Minimum", "First quartile (Q1)", "Median", "Mean", "Third quartile (Q3)", "Maximum"),
+        Value = as.character(round(as.numeric(summary(recorded)), 2))
+      )
     } else {
-      counts <- table(values)
-      print(data.frame(
-        Category = names(counts),
-        Count = as.integer(counts),
-        Percent = round(100 * as.integer(counts) / n, 1)
-      ), row.names = FALSE)
+      counts <- table(recorded)
+      frequencies <- as.integer(counts)
+      details <- data.frame(
+        Statistics = names(counts),
+        Value = sprintf("%d (%.1f%%)", frequencies, 100 * frequencies / n)
+      )
     }
-  })
+    
+    rbind(totals, details)
+  }, striped = TRUE, spacing = "xs", align = "lr", width = "75%")
+    
       
  output$CategoricalOutcomeinfo <- renderText({
    if (input$categorical_outcome == "DEATH") {
