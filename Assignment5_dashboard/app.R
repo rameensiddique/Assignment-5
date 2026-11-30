@@ -151,12 +151,20 @@ ui <- dashboardPage(
                                 )],
                                 selected = names(dig)[toupper(names(dig)) == "AGE"])),
                 
+                box(title = "Variable Description",
+                    width = 12,
+                    status = "warning",
+                    textOutput("RelationshipDescription")),
+                
                 box(title = "Plot",
                     width = 12,
                     status = "warning",
-                    solidHeader = FALSE,
-                    
-                    plotOutput("RelationshipPlot"))
+                    plotOutput("RelationshipPlot")),
+                
+                box(title = "Summary Statistics",
+                    width = 12,
+                    status = "warning",
+                    verbatimTextOutput("RelationshipSummary"))
               )
       ),
       
@@ -261,7 +269,56 @@ server <- function(input, output){
     }
   })
   
-  output$Outcomeinfo <- renderText({
+  output$RelationshipDescription <- renderText({
+    req(input$rel_group, input$rel_variable)
+    
+    descriptions <- c(
+      ID = "Patient identifier",
+      AGE = "Age at randomisation (years)",
+      SEX = "Sex recorded for each patient",
+      BMI = "Body mass index (kg/m^2)",
+      KLEVEL = "Serum potassium level",
+      CREAT = "Serum creatinine (mg/dL)",
+      SYSBP = "Systolic blood pressure (mmHg)",
+      DIABP = "Diastolic blood pressure (mmHg)"
+    )
+    
+    variable <- toupper(input$rel_variable)
+    
+    paste0(
+      descriptions[[variable]], ". The plot uses recorded values from the ",
+      tolower(input$rel_group), " group."
+    )
+  })
+  
+  output$RelationshipSummary <- renderPrint({
+    req(input$rel_group, input$rel_variable)
+    
+    group_data <- dig %>% filter(TRTMT == input$rel_group)
+    values <- group_data[[input$rel_variable]]
+    n <- sum(!is.na(values))
+    
+    cat("Patients in the group:", nrow(group_data), "\n")
+    cat("Recorded values:", n, "\n")
+    cat("Missing values:", sum(is.na(values)), "\n\n")
+    
+    if (toupper(input$rel_variable) == "ID" || n == 0) {
+      return(invisible(NULL))
+    }
+    
+    if (is.numeric(values)) {
+      print(summary(values[!is.na(values)]))
+    } else {
+      counts <- table(values)
+      print(data.frame(
+        Category = names(counts),
+        Count = as.integer(counts),
+        Percent = round(100 * as.integer(counts) / n, 1)
+      ), row.names = FALSE)
+    }
+  })
+      
+ output$Outcomeinfo <- renderText({
     if(input$outcome == "DEATH") {
       "Patient died during follow-up."
     } else if(input$outcome == "HOSP"){
