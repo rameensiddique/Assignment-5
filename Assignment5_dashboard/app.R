@@ -120,7 +120,7 @@ ui <- dashboardPage(
                     solidHeader = FALSE,
                     
                     selectInput("variable", "Choose a variable:", choices = c("AGE", "BMI", "KLEVEL", "CREAT", "SYSBP", "DIABP", "SEX", "HYPERTEN", "CVD")),
-                    selectInput("variable_group", "Compare by:", choices = c("TRTMT", "SEX"))
+                    selectInput("variable_group", "Compare by:", choices = c("TRTMT", "SEX", "HYPERTEN", "CVD"))
                 ),  
                 
                 box(title = "Summary of variable",
@@ -128,7 +128,7 @@ ui <- dashboardPage(
                     status = "warning",
                     solidHeader = FALSE,
                     
-                    verbatimTextOutput("Summary")),
+                    tableOutput("Summary")),
                 
                 box(title = "Plot showcasing variable",
                     width = 12,
@@ -237,28 +237,76 @@ server <- function(input, output){
     paste("Number of variables:", ncol(dig))
   })
   
-  output$Summary <- renderPrint({
-    summary(dig[[input$variable]])
+  output$Summary <- renderTable({
+    
+    if(is.numeric(dig[[input$variable]])) {
+      
+      dig %>%
+        group_by(.data[[input$variable_group]]) %>%
+        summarise(
+          N = sum(!is.na(.data[[input$variable]])),
+          Mean = round(mean(.data[[input$variable]], na.rm = TRUE), 2),
+          SD = round(sd(.data[[input$variable]], na.rm = TRUE), 2), 
+          Median = round(median(.data[[input$variable]], na.rm = TRUE), 2),
+          Minimum = round(min(.data[[input$variable]], na.rm = TRUE), 2),
+          Maximum = round(max(.data[[input$variable]], na.rm = TRUE), 2),
+        )
+      
+    } else {
+      
+      dig %>%
+        count(.data[[input$variable_group]],
+              .data[[input$variable]]) 
+    }
+    
   })
   
   output$Plot <- renderPlot({
     
     if(is.numeric(dig[[input$variable]])){
       
-      hist(
-        dig[[input$variable]],
-        main = paste("Histogram showing", input$variable),
-        xlab = input$variable,
-        col = "#43a2ca"
-      )
-    } else{
+      ggplot(dig,
+             aes(x = .data[[input$variable_group]],
+                 y = .data[[input$variable]],
+                 fill = .data[[input$variable_group]]
+                 )
+             ) + 
+        geom_boxplot() +
+        scale_fill_manual(
+          values = c("#addd8e", "#43a2ca")
+        ) +
+        
+        labs(
+          title = paste(input$variable, "by", input$variable_group),
+          x = input$variable_group, 
+          y = input$variable
+          )
+        
+    } else {
       
-      barplot(
-        table(dig[[input$variable]]),
-        main = paste("Bar chart showing", input$variable),
-        col = "#43a2ca"
-      )
+      validate(need(input$variable != input$variable_group,
+                    "Please choose a different variable."
+                    )
+               )
+      
+      ggplot(dig,
+             aes(x = .data[[input$variable_group]],
+                 fill = .data[[input$variable]]
+                 )
+             ) + 
+             
+             geom_bar(position = "fill") +
+              
+             labs(
+               title = paste(input$variable, "by", input$variable_group),
+               x = input$variable_group,
+               y = "Proportion",
+               fill = input$variable
+             )
+        
     }
+      
+
   })
   
   output$RelationshipPlot <- renderPlot({
