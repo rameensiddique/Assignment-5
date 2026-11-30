@@ -130,19 +130,19 @@ ui <- dashboardPage(
                     selectInput("variable_group", "Compare by:", choices = c("TRTMT", "SEX", "HYPERTEN", "CVD"))
                 ),  
                 
-                box(title = "Summary of variable",
-                    width = 12,
-                    status = "warning",
-                    solidHeader = FALSE,
-                    
-                    tableOutput("Summary")),
-                
                 box(title = "Plot showcasing variable",
                     width = 12,
                     status = "warning",
                     solidHeader = FALSE,
                     
-                    plotOutput("Plot"))
+                    plotOutput("Plot")),
+                
+                box(title = "Summary of variable",
+                    width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
+                    
+                    tableOutput("Summary"))
               )
               ), 
       tabItem(tabName = "relationships",
@@ -195,20 +195,12 @@ ui <- dashboardPage(
                     p("This tab focuses on key clinical outcomes from the DIG Trial. Categorical outcomes(DEATH, HOSP and WHF) are compared between treatment groups using proportional bar charts, while numeric outcomes (HOSPDAYS and DEATHDAY) are explored using boxplots. Summary tables provide additional information for each selected outcome")
                 ),
                 
-                box(title = "Categorical Outcome Summary",
+                box(title = " Categorical Outcome Description",
                     width = 12,
                     status = "warning",
                     solidHeader = FALSE,
                     
-                    tableOutput("CategoricalSummary")
-                ),
-                
-                box(title = "Numeric Outcome Summary",
-                    width = 12,
-                    status = "warning",
-                    solidHeader = FALSE,
-                    
-                    tableOutput("NumericSummary")
+                    textOutput("CategoricalOutcomeinfo")
                 ),
                 
                 box(title = "Outcome Distribution:",
@@ -221,13 +213,22 @@ ui <- dashboardPage(
                     plotOutput("OutcomePlot")
               ),
               
-              box(title = " Categorical Outcome Description",
+              box(title = "Categorical Outcome Summary",
                   width = 12,
                   status = "warning",
                   solidHeader = FALSE,
                   
-                  textOutput("CategoricalOutcomeinfo")
+                  tableOutput("CategoricalSummary")
               ),
+              
+              box(title = "Numeric Outcome Description",
+                  width = 12,
+                  status = "warning",
+                  solidHeader = FALSE,
+                  
+                  textOutput("NumericOutcomeinfo")
+              ),
+              
                 
                 box(title = "Numeric Outcome Analysis",
                     width = 12,
@@ -239,15 +240,17 @@ ui <- dashboardPage(
                                 choices = c("HOSPDAYS","DEATHDAY")
                                 ),
                     plotOutput("NumericOutcomePlot")
-                ), 
+                ),
+              
+              box(title = "Numeric Outcome Summary",
+                  width = 12,
+                  status = "warning",
+                  solidHeader = FALSE,
+                  
+                  tableOutput("NumericSummary")
+              )
                 
-                box(title = "Numeric Outcome Description",
-                    width = 12,
-                    status = "warning",
-                    solidHeader = FALSE,
-                    
-                    textOutput("NumericOutcomeinfo")
-                    ),
+                
                 
                
                     )
