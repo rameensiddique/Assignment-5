@@ -1,6 +1,7 @@
 #install.packages("shinydashboard")
 library(shinydashboard)
 library(dplyr)
+library(ggplot2)
 
 dig <- read.csv("DIG.csv")
 
@@ -33,8 +34,9 @@ ui <- dashboardPage(
       menuItem("Relationships", tabName = "relationships", icon = icon("chart-line")),
       
       menuItem("Outcomes",tabName = "outcomes", icon = icon("heartbeat"))
-  )
-),
+   )
+ ), 
+ 
 
   dashboardBody(
     tabItems( 
@@ -48,7 +50,7 @@ ui <- dashboardPage(
           solidHeader = FALSE,
         
           "The DIG (Digitalis Investigation Group) Trial was a large randomized, double-blind clinical trial conducted across more than 300 centres in the United States and Canada. The study evaluated the safety and effectiveness of Digoxin in patients with congestive heart failure and sinus rhythm. Participants with a left ventricular ejection fraction of 45% or less were randomly assigned to receive either Digoxin or a placebo. Outcomes examined included mortality, hospitalisation, and worsening heart failure. The DIG dataset contains baseline characteristics and outcome data from the trial. To protect patient confidentiality, many variables have been anonymised and should not be used for research or publication purposes."
-      ),
+         ),
     
     
           box(
@@ -106,19 +108,20 @@ ui <- dashboardPage(
             status = "warning",
             solidHeader = FALSE,
             p("NB: This SHINY app is only focusing on the variables mentioned above!")
-            ), 
-      
+            )
         )
-      ),
-      
-      tabItem(tabName = "variables",
+        ), 
+          
+        tabItem(tabName = "variables",
               fluidRow(
                 box(title = "Select a variable:",
                     width = 12,
                     status = "warning",
                     solidHeader = FALSE,
                     
-                    selectInput("variable", "Choose a variable:", choices = names(dig))),
+                    selectInput("variable", "Choose a variable:", choices = c("AGE", "BMI", "KLEVEL", "CREAT", "SYSBP", "DIABP", "SEX", "HYPERTEN", "CVD")),
+                    selectInput("variable_group", "Compare by:", choices = c("TRTMT", "SEX"))
+                ),  
                 
                 box(title = "Summary of variable",
                     width = 12,
@@ -133,7 +136,8 @@ ui <- dashboardPage(
                     solidHeader = FALSE,
                     
                     plotOutput("Plot"))
-              )),
+              )
+              ), 
       tabItem(tabName = "relationships",
               fluidRow(
                 box(title = "Select a group and a variable:",
@@ -166,26 +170,46 @@ ui <- dashboardPage(
                     status = "warning",
                     verbatimTextOutput("RelationshipSummary"))
               )
-      ),
+      ), 
       
       tabItem(tabName = "outcomes",
               fluidRow(
-                box(title = "Select a group and outcome variable:",
+                box(title = "Outcome Distribution:",
                     width = 12,
                     status = "warning",
                     solidHeader = FALSE,
                     
-                    selectInput("treatment", "Choose a treatment group", choices = c("Placebo", "Treatment")), 
-                    selectInput("outcome", "Choose an outcome:", choices = c("DEATH", "HOSP", "WHF", "HOSPDAYS", "DEATHDAY")),
+                    selectInput("categorical_outcome", "Choose an outcome:", choices = c("DEATH", "HOSP", "WHF")
+                                ), 
+                    plotOutput("OutcomePlot")
+              ),
+              
+              box(title = " Categorical Outcome Description",
+                  width = 12,
+                  status = "warning",
+                  solidHeader = FALSE,
+                  
+                  textOutput("CategoricalOutcomeinfo")
+              ),
+                
+                box(title = "Numeric Outcome Analysis",
+                    width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
+                    
+                    selectInput("numeric_outcome",
+                                "Choose a numeric outcome:",
+                                choices = c("HOSPDAYS","DEATHDAY")
                                 ),
+                    plotOutput("NumericOutcomePlot")
+                ), 
                 
-                
-                box(title = "Outcome Description",
+                box(title = "Numeric Outcome Description",
                     width = 12,
                     status = "warning",
                     solidHeader = FALSE,
                     
-                    textOutput("Outcomeinfo")
+                    textOutput("NumericOutcomeinfo")
                     ),
                 
                 box(title = "Summary Stats",
@@ -194,20 +218,15 @@ ui <- dashboardPage(
                     solidHeader = FALSE,
                     
                     verbatimTextOutput("OutcomeSummary")
-                    ),
-                
-                box(title = "Outcome Distribution",
-                    width = 12,
-                    status = "warning",
-                    solidHeader = FALSE,
-                    
-                    plotOutput("OutcomePlot")
                     )
-              ))
+                
+               
+                    )
+              )
+      )
     )
-  )
-)
-  
+) 
+ 
 server <- function(input, output){
   
   output$Patients <- renderText({
@@ -318,68 +337,80 @@ server <- function(input, output){
     }
   })
       
- output$Outcomeinfo <- renderText({
-    if(input$outcome == "DEATH") {
+ output$CategoricalOutcomeinfo <- renderText({
+   if (input$categorical_outcome == "DEATH") {
+
       "Patient died during follow-up."
-    } else if(input$outcome == "HOSP"){
+    } else if(input$categorical_outcome == "HOSP"){
       "Patient was hospitilised during follow-up."
-    } else if (input$outcome == "WHF"){
+    } else {
       "Patient experienced worsening heart failure."
-    } else if (input$outcome == "HOSPDAYS"){
-      "This is the total number of days spent in hospital."
-    } else if (input$outcome == "DEATHDAY"){
-      "This records the time until death during follow-up."
+    } 
+  })
+  
+  output$NumericOutcomeinfo <- renderText({
+    if(input$numeric_outcome == "HOSPDAYS") {
+      "Number of days spent in hospital"
+    } else {
+      "Number of days from enrolment until death"
     }
   })
   
   output$OutcomeSummary <- renderPrint({
-    outcome_data <- dig
     
-    if(input$treatment != "All"){
-      outcome_data <- outcome_data %>%
-        filter(TRTMT == input$treatment)
-    }
+    cat("Categorical Outcome Summary\n")
+    cat("---------------------------\n")
+    print(summary(dig[[input$categorical_outcome]]))
     
-    summary(outcome_data[[input$outcome]])
-  })
+    cat("\n\n")
+    
+    cat("Numeric Outcome Summary\n")
+    cat("---------------------------\n")
+    print(summary(dig[[input$numeric_outcome]]))
+  }) 
   
   output$OutcomePlot <- renderPlot ({
     
-    outcome_data <- dig
-    
-   
-    
-    if(input$outcome == "DEATH"){
-      pie(
-        table(outcome_data[[input$outcome]]),
-        main = "Distribution of DEATH",
-        col = c("#addd8e", "#43a2ca")
-      )
+   ggplot(dig,
+          aes(x = TRTMT,
+              fill = .data[[input$categorical_outcome]]
+              )
+          ) + 
+      geom_bar(position = "fill") +
+      scale_fill_manual(
+        values = c("#addd8e", "#43a2ca")
+      ) +
       
-    } else if(input$outcome == "HOSP"){
-      pie(
-        table(outcome_data[[input$outcome]]),
-        main = "Distribution of WHF",
-        col = c("#addd8e", "#43a2ca")
-      )
+      labs(title = paste(input$categorical_outcome, "by Treatment Group"),
+           x = "Treatment Group",
+           y = "Proportion",
+           fill = input$categorical_outcome
+           )
       
-    } else if(input$outcome == "WHF"){
-      pie(
-        table(outcome_data[[input$outcome]]),
-        main = "Distribution of WHF",
-        col = c("#addd8e", "#43a2ca")
-      )
-    } else {
-      
-      hist(
-        outcome_data[[input$outcome]],
-        main = paste("Distribution of", input$outcome),
-        xlab = input$outcome,
-        col = "#43a2ca"
-      )
-    }
 })
   
+  output$NumericOutcomePlot <- renderPlot({
+    
+    ggplot(dig,
+           aes(
+             x = TRTMT,
+             y = .data[[input$numeric_outcome]],
+             fill = TRTMT
+           )
+          ) +
+      
+      geom_boxplot() + 
+      scale_fill_manual(
+        values = c("#addd8e", "#43a2ca")
+      ) + 
+      
+      labs(
+        title = paste(input$numeric_outcome, "by treatment group"),
+        x = "Treatment group",
+        y = input$numeric_outcome
+        
+      )
+  }) 
 } 
 shinyApp(ui, server) 
 
