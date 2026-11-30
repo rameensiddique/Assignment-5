@@ -174,6 +174,14 @@ ui <- dashboardPage(
       
       tabItem(tabName = "outcomes",
               fluidRow(
+                box(title = "Summary Statistics",
+                    width = 12,
+                    status = "warning",
+                    solidHeader = FALSE,
+                    
+                    tableOutput("OutcomeSummary")
+                ), 
+                
                 box(title = "Outcome Distribution:",
                     width = 12,
                     status = "warning",
@@ -211,14 +219,6 @@ ui <- dashboardPage(
                     
                     textOutput("NumericOutcomeinfo")
                     ),
-                
-                box(title = "Summary Statistics",
-                    width = 12,
-                    status = "warning",
-                    solidHeader = FALSE,
-                    
-                    verbatimTextOutput("OutcomeSummary")
-                    )
                 
                
                     )
@@ -404,17 +404,29 @@ server <- function(input, output){
     }
   })
   
-  output$OutcomeSummary <- renderPrint({
+  output$OutcomeSummary <- renderTable({
     
-    cat("Categorical Outcome Summary\n")
-    cat("---------------------------\n")
-    print(summary(dig[[input$categorical_outcome]]))
-    
-    cat("\n\n")
-    
-    cat("Numeric Outcome Summary\n")
-    cat("---------------------------\n")
-    print(summary(dig[[input$numeric_outcome]]))
+    data.frame(
+      
+      Statistic = c(
+        "Categorical Outcome",
+        "Numerical Outcome",
+        "Mean",
+        "Median",
+        "Minimum",
+        "Maximum"
+      ),
+      
+      Value = c(
+        input$categorical_outcome,
+        input$numeric_outcome,
+        round(mean(dig[[input$numeric_outcome]], na.rm = TRUE), 2),
+        round(median(dig[[input$numeric_outcome]], na.rm = TRUE), 2),
+        round(min(dig[[input$numeric_outcome]], na.rm = TRUE), 2),
+        round(max(dig[[input$numeric_outcome]], na.rm = TRUE), 2)
+        
+      )
+    )
   }) 
   
   output$OutcomePlot <- renderPlot ({
