@@ -212,7 +212,7 @@ ui <- dashboardPage(
                     textOutput("NumericOutcomeinfo")
                     ),
                 
-                box(title = "Summary Stats",
+                box(title = "Summary Statistics",
                     width = 12,
                     status = "warning",
                     solidHeader = FALSE,
