@@ -398,7 +398,7 @@ server <- function(input, output){
     }
     
     rbind(totals, details)
-  }, striped = TRUE, spacing = "xs", align = "lr", width = "75%")
+  }, striped = TRUE, spacing = "xs", align = "lr", width = "60%")
     
       
  output$CategoricalOutcomeinfo <- renderText({
@@ -428,7 +428,7 @@ server <- function(input, output){
       Category = names(counts),
       Count = as.numeric(counts)
     )
-  }, width = "75%")
+  }, width = "50%")
   
   output$NumericSummary <- renderTable({
     
@@ -451,7 +451,7 @@ server <- function(input, output){
         
       )
     )
-  }, width = "75%")
+  }, width = "50%")
   
   output$OutcomePlot <- renderPlot ({
     
