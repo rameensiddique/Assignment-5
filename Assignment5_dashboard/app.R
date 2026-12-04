@@ -2,6 +2,9 @@
 library(shinydashboard)
 library(dplyr)
 library(ggplot2)
+library(plotly)
+
+
 
 dig <- read.csv("DIG.csv")
 
@@ -166,6 +169,15 @@ ui <- dashboardPage(
         tabName = "relationships",
         fluidRow(
           box(
+            title = "About this Tab",
+            width = 12,
+            status = "warning",
+            solidHeader = FALSE,
+            
+            p("This tab allows users to examine selected variables within the Digoxin treatment group, the placebo group or all participants. Summary statistics and visualisations are provided to help identify patterns and differences between treatment groups.")
+          ),  
+          
+          box(
             title = "Choose variables",
             width = 12,
             status = "warning",
@@ -185,7 +197,7 @@ ui <- dashboardPage(
               column(4, selectInput(
                 "rel_group", "Treatment group",
                 choices = c(
-                  "All partecipants" = "All",
+                  "All participants" = "All",
                   "Digoxin" = "Treatment",
                   "Placebo" = "Placebo"
                 ),
@@ -202,9 +214,9 @@ ui <- dashboardPage(
             status = "warning",
             plotly::plotlyOutput("RelationshipPlot", height = "400px"),
             tags$small(
-              "Each point represents one partecipant in the anonymised DIG teaching dataset.",
+              "Each point represents one participant in the anonymised DIG teaching dataset.",
               tags$br(),
-              "Pearson's r summaries the strenght and direction of the linear relationship for the current selection."
+              "Pearson correlation summarising the strength and direction of the linear relationship for the current selection."
             )
           ),
           column(4, uiOutput("RelationshipSummary"))
