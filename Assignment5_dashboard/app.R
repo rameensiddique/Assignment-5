@@ -201,7 +201,11 @@ ui <- dashboardPage(
             width = 8,
             status = "warning",
             plotly::plotlyOutput("RelationshipPlot", height = "400px"),
-            tags$small("Exploratory view of the anonymised DIG teaching dataset.")
+            tags$small(
+              "Each point represents one partecipant in the anonymised DIG teaching dataset.",
+              tags$br(),
+              "Pearson's r summaries the strenght and direction of the linear relationship for the current selection."
+            )
           ),
           column(4, uiOutput("RelationshipSummary"))
         )
