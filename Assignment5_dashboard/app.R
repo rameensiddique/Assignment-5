@@ -17,6 +17,23 @@ dig <- dig%>%
     DIG= factor(DIG, levels= c(0, 1), labels= c("No", "Yes")),
     HOSP= factor(HOSP, levels= c(0, 1), labels= c("No", "Yes"))
   ) 
+
+relationship_labels <- c(
+  SYSBP = "Systolic blood pressure (mmHg)",
+  DIABP = "Diastolic blood pressure (mmHg)",
+  AGE = "Age (years)",
+  BMI = "Body mass index (kg/m^2)",
+  KLEVEL = "Serum potassium",
+  CREAT = "Serum creatinine (mg/dL)"
+)
+
+numeric_columns <- names(dig) [sapply(dig, is.numeric)]
+relationship_choices <- setNames(
+  numeric_columns[match(names(relationship_labels), toupper(numeric_columns))],
+  relationship_labels
+)
+
+relationship_choices <- relationship_choices[!is.na(relationship_choices)]
  
 
 ui <- dashboardPage(
@@ -145,46 +162,50 @@ ui <- dashboardPage(
                     tableOutput("Summary"))
               )
               ), 
-      tabItem(tabName = "relationships",
-              fluidRow(
-                box(title = "About this Tab",
-                    width = 12,
-                    status = "warning",
-                    solidHeader = FALSE,
-                    p("This tab allows users to examine selected variables within either the Digoxin treatment group or the placebo group. Summary statistics and visualisations are provided to help identify patterns and differences between treatment groups")
-                ), 
-                
-                box(title = "Select a group and a variable:",
-                    width = 12,
-                    status = "warning",
-                    solidHeader = FALSE,
-                   
-                    selectInput("rel_group", "Choose a treatment group:",
-                                choices = levels(dig$TRTMT),
-                                selected = "Treatment"),
-                    
-                    selectInput("rel_variable", "Choose a variable:",
-                                choices = names(dig)[toupper(names(dig)) %in% c(
-                                  "ID", "AGE", "SEX", "BMI", "KLEVEL", "CREAT", "SYSBP", "DIABP"
-                                )],
-                                selected = names(dig)[toupper(names(dig)) == "AGE"])),
-                
-                box(title = "Variable Description",
-                    width = 12,
-                    status = "warning",
-                    textOutput("RelationshipDescription")),
-                
-                box(title = "Plot",
-                    width = 12,
-                    status = "warning",
-                    plotOutput("RelationshipPlot")),
-                
-                box(title = "Summary Statistics",
-                    width = 12,
-                    status = "warning",
-                    tableOutput("RelationshipSummary"))
-              )
-      ), 
+      tabItem(
+        tabName = "relationships",
+        fluidRow(
+          box(
+            title = "Choose variables",
+            width = 12,
+            status = "warning",
+            fluidRow(
+              column(4, selectInput(
+                "rel_x", "X axis",
+                choices = relationship_choices,
+                selected = "SYSBP",
+                width = "100%"
+              )),
+              column(4, selectInput(
+               "rel_y", "Y axis",
+               choices = relationship_choices,
+               selected = "DIABP",
+               width = "100%"
+              )),
+              column(4, selectInput(
+                "rel_group", "Treatment group",
+                choices = c(
+                  "All partecipants" = "All",
+                  "Digoxin" = "Treatment",
+                  "Placebo" = "Placebo"
+                ),
+                selected = "All",
+                width = "100%"
+              ))
+            )
+          )
+        ),
+        fluidRow(
+          box(
+            title = "Scatter plot",
+            width = 8,
+            status = "warning",
+            plotly::plotlyOutput("RelationshipPlot", height = "400px"),
+            tags$small("Exploratory view of the anonymised DIG teaching dataset.")
+          ),
+          column(4, uiOutput("RelationshipSummary"))
+        )
+      ),
       
       tabItem(tabName = "outcomes",
               fluidRow(
@@ -341,91 +362,74 @@ server <- function(input, output){
 
   })
   
-  output$RelationshipPlot <- renderPlot({
-    req(input$rel_group, input$rel_variable)
-    
-    group_data <- dig %>% filter(TRTMT == input$rel_group)
-    values <- group_data[[input$rel_variable]]
-    
-    validate(need(any(!is.na(values)), "No data for this selection."))
-    
-    plot_label <- paste(input$rel_variable, "in the", input$rel_group, "group")
-    
-    if(is.numeric(values))  {
-      hist(
-        values,
-        main = paste("Histogram showing", plot_label),
-        xlab = input$rel_variable,
-        col = "#43a2ca"
-      )
-    } else {
-      barplot(
-        table(values),
-        main = paste("Bar chart showing", plot_label),
-        ylab = "Number of patients",
-        col = "#43a2ca"
-      )
-    }
-  })
-  
-  output$RelationshipDescription <- renderText({
-    req(input$rel_group, input$rel_variable)
-    
-    descriptions <- c(
-      ID = "Patient identifier",
-      AGE = "Age at randomisation (years)",
-      SEX = "Sex recorded for each patient",
-      BMI = "Body mass index (kg/m^2)",
-      KLEVEL = "Serum potassium level",
-      CREAT = "Serum creatinine (mg/dL)",
-      SYSBP = "Systolic blood pressure (mmHg)",
-      DIABP = "Diastolic blood pressure (mmHg)"
-    )
-    
-    variable <- toupper(input$rel_variable)
-    
-    paste0(
-      descriptions[[variable]], ". The plot uses recorded values from the ",
-      tolower(input$rel_group), " group."
-    )
-  })
-  
-  output$RelationshipSummary <- renderTable({
-    req(input$rel_group, input$rel_variable)
-    
-    group_data <- dig %>% filter(TRTMT == input$rel_group)
-    values <- group_data[[input$rel_variable]]
-    recorded <- values[!is.na(values)]
-    n <- length(recorded)
-    
-    totals <- data.frame(
-      Statistics = c("Patients in the group", "Recorded values", "Missing values"),
-      Value = as.character(c(nrow(group_data), n, sum(is.na(values))))
-    )
-    
-    if (toupper(input$rel_variable) == "ID" || n == 0) {
-      return(totals)
-    }
-    
-    if (is.numeric(values)) {
-      details <- data.frame(
-        Statistics = c("Minimum", "First quartile (Q1)", "Median", "Mean", "Third quartile (Q3)", "Maximum"),
-        Value = as.character(round(as.numeric(summary(recorded)), 2))
-      )
-    } else {
-      counts <- table(recorded)
-      frequencies <- as.integer(counts)
-      details <- data.frame(
-        Statistics = names(counts),
-        Value = sprintf("%d (%.1f%%)", frequencies, 100 * frequencies / n)
-      )
-    }
-    
-    rbind(totals, details)
-  }, striped = TRUE, spacing = "xs", align = "lr", width = "60%")
-    
-      
- output$CategoricalOutcomeinfo <- renderText({
+ relationship_data <- reactive({
+   req(input$rel_x, input$rel_y, input$rel_group)
+   
+   selected_data <- dig
+   if (input$rel_group != "All") {
+     selected_data <- dig %>% filter(TRTMT == input$rel_group)
+   }
+   
+   plot_data <- data.frame(
+     x = selected_data[[input$rel_x]],
+     y = selected_data[[input$rel_y]],
+     group = factor(
+       selected_data$TRTMT,
+       levels = c("Placebo", "Treatment"),
+       labels = c("Placebo", "Digoxin")
+     )
+   )
+   
+   complete <- is.finite(plot_data$x) & is.finite(plot_data$y)
+   list(points = plot_data[complete, ], missing = sum(!complete))
+ })
+ 
+ output$RelationshipPlot <- plotly::renderPlotly({
+   plot_data <- relationship_data()$points
+   validate(
+     need(input$rel_x != input$rel_y, "Choose a different variable for each axis."),
+     need(nrow(plot_data) > 0, "No patients have both values for this selection.")
+   )
+   
+   x_label <- relationship_labels[[toupper(input$rel_x)]]
+   y_label <- relationship_labels[[toupper(input$rel_y)]]
+   plot_data$hover <- paste0(
+     plot_data$group, "<br>",
+     x_label, ": ", round(plot_data$x, 2), "<br>",
+     y_label, ": ", round(plot_data$y, 2)
+   )
+   
+   scatter_plot <- ggplot(plot_data, aes(x = x, y = y, colour = group, text = hover)) +
+     geom_point(size = 2, alpha = 0.4) +
+     scale_colour_manual(values = c(Placebo = "#649646", Digoxin = "#2D80A2")) +
+     labs(x = x_label, y = y_label, colour = "Treatment group") +
+     theme_minimal()
+   
+   plotly::ggplotly(scatter_plot, tooltip = "text")
+ })
+ 
+ output$RelationshipSummary <- renderUI({
+   req(input$rel_x != input$rel_y)
+   
+   data <- relationship_data()
+   plot_data <- data$points
+   pearson <- "N/A"
+   
+   if (length(unique(plot_data$x)) > 1 && length(unique(plot_data$y)) > 1) {
+     pearson <- sprintf("%.2f", cor(plot_data$x, plot_data$y, method = "pearson"))
+   }
+   
+   tagList(
+     valueBox(nrow(plot_data), "Patients plotted",
+              icon = icon("users"), color = "aqua", width = NULL),
+     valueBox(data$missing, "Incomplete pairs",
+              icon = icon("exclamation-triangle"), color = "orange", width = NULL),
+     valueBox(pearson, "Pearson correlation (r)",
+              icon = icon("chart-line"), color = "teal", width = NULL)
+   )
+ })
+   
+   output$CategoricalOutcomeinfo <- renderText({
    if (input$categorical_outcome == "DEATH") {
 
       "Patient died during follow-up."
